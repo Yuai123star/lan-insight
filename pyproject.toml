@@ -12,4 +12,6 @@ ignore = ["B008"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# 以裸 `pytest` 命令运行时，项目根目录不在 sys.path 中，需显式加入才能 import app
+pythonpath = ["."]
 addopts = "-q"
