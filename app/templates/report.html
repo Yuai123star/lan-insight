@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="detail-head">
+  <h2>研判报告预览</h2>
+  <div class="actions">
+    <a class="btn" href="/report/download">下载 Markdown</a>
+    <a class="btn" href="/export/csv">导出资产 CSV</a>
+    <a class="btn" href="/export/json">备份 JSON</a>
+  </div>
+</div>
+<div class="panel">
+  <pre class="md">{{ markdown }}</pre>
+</div>
+{% endblock %}

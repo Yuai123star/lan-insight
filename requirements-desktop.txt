@@ -1,0 +1,2 @@
+# 桌面窗口可选依赖（pywebview 会在 Windows 上自动安装 pythonnet + Edge WebView2 桥接）
+pywebview>=5.0

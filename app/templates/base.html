@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}lan-insight{% endblock %}</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('li-theme');
+        if (t) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" href="/static/favicon.ico">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav>
+    <div class="brand"><img src="/static/favicon.png" class="brand-icon" alt="">lan-insight <span>v{{ version }}</span></div>
+    <div class="links">
+      <a href="/" class="{{ 'on' if active == 'index' }}">情报总览</a>
+      <a href="/topology" class="{{ 'on' if active == 'topology' }}">关系视图</a>
+      <a href="/credentials" class="{{ 'on' if active == 'credentials' }}">凭据库</a>
+      <a href="/import" class="{{ 'on' if active == 'import' }}">导入 / 恢复</a>
+      <a href="/report" class="{{ 'on' if active == 'report' }}">研判报告</a>
+      <a href="/compliance" class="{{ 'on' if active == 'compliance' }}">合规声明</a>
+      <label class="theme-picker" title="切换背景主题">
+        <span>主题</span>
+        <select id="theme-select" onchange="setTheme(this.value)">
+          <option value="dark">暗夜黑</option>
+          <option value="light">明亮白</option>
+          <option value="forest">护眼绿</option>
+          <option value="ocean">深海蓝</option>
+        </select>
+      </label>
+    </div>
+  </nav>
+  <div class="banner">⚠️ 仅限已获授权的内网测试与靶场练习，禁止用于未授权网络。</div>
+  <main>
+    {% if msg %}<div class="msg">{{ msg }}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <script>
+    function setTheme(name) {
+      document.documentElement.setAttribute('data-theme', name);
+      try { localStorage.setItem('li-theme', name); } catch (e) {}
+    }
+    (function () {
+      var sel = document.getElementById('theme-select');
+      if (sel) sel.value = document.documentElement.getAttribute('data-theme') || 'dark';
+    })();
+    function toggleSecret(btn) {
+      var code = btn.parentElement.querySelector('.secret');
+      if (!code) return;
+      if (btn.textContent === '隐藏') {
+        code.textContent = '••••••••';
+        code.removeAttribute('data-secret');
+        btn.textContent = '显示';
+        return;
+      }
+      // 凭据值不随页面下发，点击时才向本地服务按需读取
+      fetch('/credentials/' + code.dataset.id + '/reveal', {cache: 'no-store'})
+        .then(function (r) { if (!r.ok) throw new Error('reveal failed'); return r.json(); })
+        .then(function (d) {
+          var val = d.secret_value || '';
+          code.dataset.secret = val;
+          code.textContent = val;
+          btn.textContent = '隐藏';
+        })
+        .catch(function () { btn.textContent = '读取失败'; setTimeout(function () { btn.textContent = '显示'; }, 1200); });
+    }
+    function copySecret(btn) {
+      var code = btn.parentElement.querySelector('.secret');
+      if (!code) return;
+      function run(val) {
+        function done() {
+          var old = btn.textContent;
+          btn.textContent = '已复制';
+          setTimeout(function () { btn.textContent = old; }, 1200);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(done).catch(function () { fallbackCopy(val, done); });
+        } else {
+          fallbackCopy(val, done);
+        }
+      }
+      if (code.dataset.secret) { run(code.dataset.secret); return; }
+      fetch('/credentials/' + code.dataset.id + '/reveal', {cache: 'no-store'})
+        .then(function (r) { if (!r.ok) throw new Error('reveal failed'); return r.json(); })
+        .then(function (d) {
+          var val = d.secret_value || '';
+          code.dataset.secret = val;
+          run(val);
+        })
+        .catch(function () { btn.textContent = '读取失败'; setTimeout(function () { btn.textContent = '复制'; }, 1200); });
+    }
+    function fallbackCopy(val, done) {
+      var t = document.createElement('textarea');
+      t.value = val;
+      t.style.position = 'fixed';
+      t.style.opacity = '0';
+      document.body.appendChild(t);
+      t.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      t.remove();
+    }
+  </script>
+</body>
+</html>

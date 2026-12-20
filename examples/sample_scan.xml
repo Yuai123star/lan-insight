@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nmaprun scanner="nmap" args="nmap -oX sample_scan.xml -sV 192.168.56.0/24" start="1734412800" version="7.94" xmloutputversion="1.05">
+  <host>
+    <status state="up" reason="arp-response" reason_ttl="64"/>
+    <address addr="192.168.56.10" addrtype="ipv4"/>
+    <address addr="08:00:27:1a:3b:10" addrtype="mac" vendor="PCS Systemtechnik GmbH"/>
+    <hostnames>
+      <hostname name="web-lab" type="PTR"/>
+    </hostnames>
+    <os>
+      <osmatch name="Linux 5.4 - 5.10" accuracy="96"/>
+    </os>
+    <ports>
+      <port protocol="tcp" portid="22">
+        <state state="open" reason="syn-ack" reason_ttl="64"/>
+        <service name="ssh" product="OpenSSH" version="8.9p1" extrainfo="Ubuntu 3ubuntu0.1" ostype="Linux" method="probed" conf="10"/>
+      </port>
+      <port protocol="tcp" portid="80">
+        <state state="open" reason="syn-ack" reason_ttl="64"/>
+        <service name="http" product="nginx" version="1.18.0" extrainfo="reverse proxy" ostype="Linux" method="probed" conf="10"/>
+      </port>
+      <port protocol="tcp" portid="8080">
+        <state state="open" reason="syn-ack" reason_ttl="64"/>
+        <service name="http-proxy" product="Jetty" version="9.4.48" method="probed" conf="10"/>
+      </port>
+    </ports>
+  </host>
+
+  <host>
+    <status state="up" reason="arp-response" reason_ttl="128"/>
+    <address addr="192.168.56.20" addrtype="ipv4"/>
+    <address addr="08:00:27:2c:4d:20" addrtype="mac" vendor="PCS Systemtechnik GmbH"/>
+    <hostnames>
+      <hostname name="dc-lab" type="PTR"/>
+    </hostnames>
+    <os>
+      <osmatch name="Windows Server 2019" accuracy="94"/>
+    </os>
+    <ports>
+      <port protocol="tcp" portid="53">
+        <state state="open" reason="syn-ack" reason_ttl="128"/>
+        <service name="domain" product="Microsoft DNS" version="6.1.7601" method="probed" conf="10"/>
+      </port>
+      <port protocol="tcp" portid="88">
+        <state state="open" reason="syn-ack" reason_ttl="128"/>
+        <service name="kerberos-sec" product="Microsoft Windows Kerberos" method="probed" conf="10"/>
+      </port>
+      <port protocol="tcp" portid="389">
+        <state state="open" reason="syn-ack" reason_ttl="128"/>
+        <service name="ldap" product="Microsoft Windows Active Directory LDAP" version="Domain 2019" method="probed" conf="10"/>
+      </port>
+      <port protocol="tcp" portid="445">
+        <state state="open" reason="syn-ack" reason_ttl="128"/>
+        <service name="smb" product="Windows Server 2019 SMB" version="10.0" method="probed" conf="10"/>
+      </port>
+      <port protocol="tcp" portid="3389">
+        <state state="open" reason="syn-ack" reason_ttl="128"/>
+        <service name="ms-wbt-server" product="Microsoft Terminal Services" method="probed" conf="10"/>
+      </port>
+    </ports>
+  </host>
+
+  <host>
+    <status state="up" reason="arp-response" reason_ttl="64"/>
+    <address addr="192.168.56.30" addrtype="ipv4"/>
+    <address addr="08:00:27:5e:6f:30" addrtype="mac" vendor="PCS Systemtechnik GmbH"/>
+    <hostnames>
+      <hostname name="db-lab" type="PTR"/>
+    </hostnames>
+    <os>
+      <osmatch name="Linux 4.19" accuracy="91"/>
+    </os>
+    <ports>
+      <port protocol="tcp" portid="3306">
+        <state state="open" reason="syn-ack" reason_ttl="64"/>
+        <service name="mysql" product="MySQL" version="8.0.36" method="probed" conf="10"/>
+      </port>
+      <port protocol="tcp" portid="1433">
+        <state state="open" reason="syn-ack" reason_ttl="64"/>
+        <service name="ms-sql-s" product="Microsoft SQL Server 2019" version="15.00" method="probed" conf="10"/>
+      </port>
+      <port protocol="tcp" portid="22">
+        <state state="filtered" reason="no-response" reason_ttl="64"/>
+        <service name="ssh" method="probed" conf="3"/>
+      </port>
+    </ports>
+  </host>
+
+  <host>
+    <status state="down" reason="no-response" reason_ttl="64"/>
+    <address addr="192.168.56.40" addrtype="ipv4"/>
+  </host>
+
+  <runstats>
+    <finished time="1734412980" timestr="Thu Dec 17 12:03:00 2026" elapsed="180.00" summary="Nmap done: 256 IP addresses (4 hosts up) scanned in 180.00 seconds"/>
+  </runstats>
+</nmaprun>

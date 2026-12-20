@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>导入侦察结果 / 恢复备份</h2>
+<div class="panel">
+  <p>支持自动识别以下格式（按文件内容判断，无需手动选择）：</p>
+  <ul class="fmt-list">
+    <li><strong>nmap XML</strong> — <code>nmap -oX scan.xml ...</code></li>
+    <li><strong>nmap 文本</strong> — <code>nmap -oN scan.txt ...</code></li>
+    <li><strong>nmap grep</strong> — <code>nmap -oG scan.gnmap ...</code></li>
+    <li><strong>masscan JSON</strong> — <code>masscan ... -oJ scan.json</code></li>
+    <li><strong>httpx JSON / JSONL</strong> — <code>httpx -json -o httpx.json</code></li>
+    <li><strong>lan-insight JSON 备份</strong> — 由「研判报告 → 备份 JSON」导出，包含主机、端口、笔记、关系、凭据与证据截图（base64）。恢复时按内容合并去重，不会删除现有数据。</li>
+  </ul>
+  <p class="hint">扫描结果导入仅做信息归一化与归档，工具本身不发起任何扫描；同 IP 主机会自动合并去重。</p>
+  <form method="post" action="/import" enctype="multipart/form-data" class="form">
+    <input type="file" name="file" accept=".xml,.txt,.gnmap,.json,.jsonl" required>
+    <button type="submit">解析并导入</button>
+  </form>
+</div>
+{% endblock %}

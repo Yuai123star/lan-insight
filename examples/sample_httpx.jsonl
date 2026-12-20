@@ -1,0 +1,3 @@
+{"host":"192.168.56.10","port":80,"scheme":"http","url":"http://192.168.56.10","status_code":200,"title":"Lab Portal","tech":["nginx","Vue"],"webserver":"nginx 1.18.0"}
+{"host":"192.168.56.10","port":8080,"scheme":"http","url":"http://192.168.56.10:8080/manager/html","status_code":401,"title":"Tomcat Manager","tech":["Apache Tomcat","Java"],"webserver":"Apache-Coyote/1.1"}
+{"host":"192.168.56.20","port":443,"scheme":"https","url":"https://192.168.56.20/owa/","status_code":302,"title":"Outlook Web App","tech":["Microsoft IIS","ASP.NET"],"webserver":"Microsoft-IIS/10.0"}

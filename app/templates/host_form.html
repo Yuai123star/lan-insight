@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ '编辑主机' if host else '新增主机' }}</h2>
+<form method="post"
+      action="{{ '/hosts/' ~ host.id ~ '/edit' if host else '/hosts/new' }}"
+      class="form">
+  <div class="grid">
+    <label>IP 地址 *<input name="ip" required value="{{ host.ip if host else '' }}"></label>
+    <label>MAC<input name="mac" value="{{ host.mac if host else '' }}"></label>
+    <label>主机名<input name="hostname" value="{{ host.hostname if host else '' }}"></label>
+    <label>操作系统<input name="os" value="{{ host.os if host else '' }}"></label>
+    <label>角色定位<input name="role" placeholder="域控 / Web / DB / 文件共享" value="{{ host.role if host else '' }}"></label>
+    <label>标签（逗号分隔）<input name="tags" value="{{ host.tags if host else '' }}"></label>
+  </div>
+  <label>备注<textarea name="description" rows="4">{{ host.description if host else '' }}</textarea></label>
+  <div class="actions">
+    <button type="submit">保存</button>
+    <a class="btn" href="/">取消</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,4 @@
+[
+{ "ip": "192.168.56.10", "timestamp": "1734412800", "ports": [ { "port": 22, "proto": "tcp", "status": "open", "service": { "name": "ssh", "banner": "OpenSSH 8.9p1" } }, { "port": 80, "proto": "tcp", "status": "open", "service": { "name": "http", "banner": "nginx 1.18.0" } } ] },
+{ "ip": "192.168.56.50", "timestamp": "1734412800", "ports": [ { "port": 6379, "proto": "tcp", "status": "open", "service": { "name": "redis" } }, { "port": 27017, "proto": "tcp", "status": "open", "service": { "name": "mongodb" } } ] },
+]

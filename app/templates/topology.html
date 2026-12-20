@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="detail-head">
+  <h2>主机关系视图</h2>
+</div>
+<p class="hint">箭头表示已标注的主机关系（A → B），节点颜色对应综合风险等级：<span class="badge high">高风险</span> <span class="badge medium">中风险</span> <span class="badge low">低风险</span> <span class="badge none">未命中规则</span>。点击节点进入主机详情，关系在主机详情页手动维护。</p>
+
+{% if nodes and edges %}
+<div class="topo-wrap">
+  <svg viewBox="0 0 {{ width }} {{ height }}" width="100%" class="topo" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted)"></path>
+      </marker>
+    </defs>
+    {% for e in edges %}
+    <line x1="{{ e.sx }}" y1="{{ e.sy }}" x2="{{ e.ex }}" y2="{{ e.ey }}"
+          stroke="var(--muted)" stroke-width="1.6" marker-end="url(#arrow)"></line>
+    <text x="{{ e.mx }}" y="{{ e.my }}" text-anchor="middle" class="topo-edge-label">{{ e.relation }}</text>
+    {% endfor %}
+    {% for n in nodes %}
+    <a href="/hosts/{{ n.id }}">
+      <g class="topo-node topo-{{ n.risk }}">
+        <circle cx="{{ n.x }}" cy="{{ n.y }}" r="26"></circle>
+        <text x="{{ n.x }}" y="{{ n.y + 4 }}" text-anchor="middle" class="topo-ip">{{ n.ip.split('.')[-1] }}</text>
+        <text x="{{ n.x }}" y="{{ n.y + 46 }}" text-anchor="middle" class="topo-host">{{ n.ip }}</text>
+        {% if n.hostname %}<text x="{{ n.x }}" y="{{ n.y + 60 }}" text-anchor="middle" class="topo-host topo-hostname">{{ n.hostname }}</text>{% endif %}
+      </g>
+    </a>
+    {% endfor %}
+  </svg>
+</div>
+<div class="panel topo-legend">
+  <strong>关系清单</strong>
+  <ul class="rel-list" style="margin-bottom:0">
+    {% for e in edges %}
+    <li>
+      <span class="rel-peer">{{ e.source_ip }}</span>
+      <span class="rel-arrow">→</span>
+      <span class="rel-peer">{{ e.target_ip }}</span>
+      <span class="role">{{ e.relation }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% elif nodes %}
+<div class="panel">
+  <p class="empty">还没有标注任何主机关系。请进入某台主机的详情页，在「主机关系（横向链路）」区块添加关系后再回来查看。</p>
+</div>
+{% else %}
+<div class="panel">
+  <p class="empty">暂无主机数据，请先导入侦察结果或新增主机。</p>
+</div>
+{% endif %}
+{% endblock %}

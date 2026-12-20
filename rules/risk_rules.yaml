@@ -1,0 +1,301 @@
+# lan-insight 内网攻击面规则库
+# ---------------------------------------------------------------
+# 说明：
+#   - 本文件只做「风险提示」，不包含任何漏洞利用代码。
+#   - 规则匹配基于已归档的开放端口 / 服务名 / 产品指纹。
+#   - risk 等级：high（优先人工复核）、medium（值得关注）、low（信息类风险）、info（仅标记）
+#   - 命中条件：any_ports / any_services / any_products 任一命中即算命中
+#   - 新增指纹时直接在下面追加即可，无需改代码。
+
+version: 1
+
+risk_rules:
+  # ---------- 文件共享 / Windows 域环境 ----------
+  - id: smb
+    name: SMB 文件共享服务
+    risk: high
+    any_ports: [445, 139]
+    any_services: [smb, microsoft-ds, netbios-ssn]
+    hint: 关注匿名/空会话共享枚举、SMB 签名是否强制、历史远程漏洞；横向移动的常见入口。
+
+  - id: rdp
+    name: RDP 远程桌面
+    risk: high
+    any_ports: [3389]
+    any_services: [ms-wbt-server, rdp]
+    hint: 对外或跨网段暴露时优先核对弱口令与 NLA 配置；注意历史 RDP 漏洞。
+
+  - id: winrm
+    name: WinRM 远程管理
+    risk: medium
+    any_ports: [5985, 5986]
+    any_services: [wsman, winrm]
+    hint: 拿到有效凭据后可用于远程命令执行，核对访问范围与认证方式。
+
+  - id: ldap
+    name: LDAP 目录服务
+    risk: high
+    any_ports: [389, 636, 3268, 3269]
+    any_services: [ldap, ldapssl, globalcatLDAP]
+    hint: 核对是否允许匿名绑定；可能泄露域用户、组织结构与组关系。
+
+  - id: kerberos
+    name: Kerberos 认证服务
+    risk: medium
+    any_ports: [88]
+    any_services: [kerberos-sec, kerberos]
+    hint: 大概率是域控节点；关注 AS-REP 可爆破账号、Kerberoast 等凭据风险。
+
+  - id: dns-53
+    name: DNS 服务
+    risk: low
+    any_ports: [53]
+    any_services: [domain, dns, msrpc]
+    hint: 核对是否允许区域传送（AXFR）与递归查询，可辅助梳理内网域名资产。
+
+  # ---------- 数据库 / 缓存 / 中间件 ----------
+  - id: mssql
+    name: Microsoft SQL Server
+    risk: high
+    any_ports: [1433, 1434]
+    any_services: [ms-sql-s, ms-sql-m]
+    hint: 核对 sa 等弱口令、是否开启 xp_cmdshell；数据库往往存放高价值数据。
+
+  - id: mysql
+    name: MySQL 数据库
+    risk: high
+    any_ports: [3306, 33060]
+    any_services: [mysql]
+    hint: 核对弱口令与是否允许远程 root 登录，关注历史认证绕过类问题。
+
+  - id: postgresql
+    name: PostgreSQL 数据库
+    risk: high
+    any_ports: [5432]
+    any_services: [postgresql, postgres]
+    hint: 核对弱口令与 pg_hba 信任配置，关注 COPY TO PROGRAM 等权限问题。
+
+  - id: oracle
+    name: Oracle 数据库
+    risk: medium
+    any_ports: [1521]
+    any_services: [oracle, oracle-tns]
+    hint: 核对默认账号与弱口令，关注 TNS 监听信息泄露。
+
+  - id: redis
+    name: Redis 缓存
+    risk: high
+    any_ports: [6379]
+    any_services: [redis]
+    hint: 重点关注未授权访问与弱口令；未授权时可能写入公钥或计划任务。
+
+  - id: mongodb
+    name: MongoDB 数据库
+    risk: high
+    any_ports: [27017, 27018]
+    any_services: [mongodb, mongo]
+    hint: 重点关注未授权访问与弱口令。
+
+  - id: elasticsearch
+    name: Elasticsearch
+    risk: high
+    any_ports: [9200, 9300]
+    any_services: [elasticsearch, elastic]
+    hint: 重点关注未授权访问与敏感索引数据泄露。
+
+  - id: memcached
+    name: Memcached
+    risk: high
+    any_ports: [11211]
+    any_services: [memcache]
+    hint: 重点关注未授权访问，可能泄露内存中的会话与敏感数据。
+
+  - id: docker-api
+    name: Docker Remote API
+    risk: high
+    any_ports: [2375, 2376]
+    any_services: [docker]
+    hint: 高危：未授权即可控制宿主机容器，等同宿主机权限。
+
+  - id: kubelet
+    name: Kubernetes Kubelet API
+    risk: high
+    any_ports: [10250, 10255]
+    hint: 核对匿名访问与 exec 接口权限，可能直接进入容器/节点。
+
+  - id: rabbitmq
+    name: RabbitMQ 管理/服务端口
+    risk: medium
+    any_ports: [5672, 15672]
+    any_services: [amqp, rabbitmq]
+    hint: 核对管理台默认口令 guest/guest 与是否允许远程管理。
+
+  - id: zookeeper
+    name: ZooKeeper
+    risk: medium
+    any_ports: [2181, 2888, 3888]
+    hint: 核对未授权访问与节点信息泄露。
+
+  - id: kafka
+    name: Kafka
+    risk: medium
+    any_ports: [9092]
+    hint: 核对未授权访问与 Topic 数据泄露。
+
+  - id: rmi
+    name: Java RMI 注册中心
+    risk: medium
+    any_ports: [1099]
+    any_services: [java-rmi, rmiregistry]
+    hint: 核对反序列化调用面，仅做人工确认。
+
+  - id: jdwp
+    name: Java 调试端口 JDWP
+    risk: high
+    any_ports: [5005, 8787]
+    any_services: [jdwp]
+    hint: 高危：JDWP 暴露通常可直接远程执行代码，务必人工核实。
+
+  # ---------- 远程访问 / 文件传输 ----------
+  - id: telnet
+    name: Telnet 明文远程登录
+    risk: high
+    any_ports: [23]
+    any_services: [telnet]
+    hint: 明文传输凭据，常见默认/弱口令风险。
+
+  - id: ftp
+    name: FTP 文件传输
+    risk: medium
+    any_ports: [21]
+    any_services: [ftp]
+    hint: 核对匿名登录与弱口令；凭据明文传输。
+
+  - id: vnc
+    name: VNC 远程桌面
+    risk: high
+    any_ports: [5900, 5901, 5800]
+    any_services: [vnc, rfb]
+    hint: 核对无认证/弱口令暴露。
+
+  - id: ssh
+    name: SSH 远程登录
+    risk: low
+    any_ports: [22]
+    any_services: [ssh]
+    hint: 常规运维入口；可核对版本、是否允许口令登录与弱口令。
+
+  - id: nfs
+    name: NFS 文件共享
+    risk: high
+    any_ports: [2049]
+    any_services: [nfs, nfsd]
+    hint: 核对导出目录与访问控制，常见未授权挂载风险。
+
+  - id: rsync
+    name: rsync 服务
+    risk: medium
+    any_ports: [873]
+    any_services: [rsync]
+    hint: 核对是否允许匿名列出/同步模块。
+
+  - id: smb-netbios
+    name: NetBIOS 名称服务
+    risk: low
+    any_ports: [137, 138]
+    any_services: [netbios-ns, netbios-dgm]
+    hint: 可辅助发现主机名、工作组与共享信息。
+
+  - id: snmp
+    name: SNMP 服务
+    risk: medium
+    any_ports: [161, 162]
+    any_services: [snmp, snmptrap]
+    hint: 核对默认 community 字符串（public/private）与可见系统信息。
+
+  - id: rpcbind
+    name: RPC 服务（rpcbind）
+    risk: medium
+    any_ports: [111]
+    any_services: [rpcbind, sunrpc]
+    hint: 可枚举 NFS/其他 RPC 服务，关注信息泄露。
+
+  - id: smtp
+    name: 邮件服务 SMTP
+    risk: low
+    any_ports: [25, 465, 587]
+    any_services: [smtp, smtps, submission]
+    hint: 核对开放中继、用户枚举与 banner 信息。
+
+  # ---------- Web / 代理 / 其他 ----------
+  - id: web
+    name: Web 服务
+    risk: medium
+    any_ports: [80, 443, 8000, 8008, 8080, 8081, 8443, 8888, 9000]
+    any_services: [http, https, http-proxy, ssl/http, http-alt, nginx, apache]
+    hint: Web 攻击面较大：核对后台暴露、默认口令、框架历史漏洞与目录泄露。
+
+  - id: http-alt
+    name: 非标 Web 端口
+    risk: low
+    any_ports: [7001, 7002, 9999, 10000]
+    hint: 可能是管理后台/中间件控制台，优先确认组件与版本。
+
+  - id: proxy
+    name: 代理服务
+    risk: medium
+    any_ports: [1080, 3128, 8118]
+    any_services: [socks, http-proxy]
+    hint: 核对是否开放代理或被用于内网穿透。
+
+  - id: mqtt
+    name: MQTT 消息服务
+    risk: low
+    any_ports: [1883, 8883]
+    any_services: [mqtt]
+    hint: 核对匿名接入与主题泄露。
+
+  - id: printer-ipp
+    name: 打印机/设备 Web 服务
+    risk: low
+    any_ports: [515, 631]
+    any_services: [printer, ipp]
+    hint: 内网办公设备常见，可辅助测绘与信息收集。
+
+  - id: tr069
+    name: 设备管理协议端口
+    risk: low
+    any_ports: [7547]
+    hint: 运营商/网关设备常见，核对默认口令与已知漏洞。
+
+# ---------------------------------------------------------------
+# 主机角色推断规则：任一端口或服务命中即推断为对应角色
+# ---------------------------------------------------------------
+roles:
+  - name: 域控候选
+    any_ports: [88, 389, 636]
+    any_services: [kerberos-sec, ldap]
+  - name: Web 服务
+    any_ports: [80, 443, 8000, 8080, 8443, 8888]
+    any_services: [http, https, http-proxy, ssl/http]
+  - name: 数据库
+    any_ports: [1433, 1521, 3306, 5432, 6379, 27017, 9200]
+    any_services: [mysql, ms-sql-s, postgresql, oracle, redis, mongodb, elasticsearch]
+  - name: 文件共享
+    any_ports: [445, 139, 2049]
+    any_services: [smb, microsoft-ds, nfs]
+  - name: 远程管理
+    any_ports: [3389, 5985, 5986, 22]
+    any_services: [ms-wbt-server, ssh, wsman]
+  - name: 邮件服务器
+    any_ports: [25, 110, 143, 465, 587, 993, 995]
+    any_services: [smtp, pop3, imap]
+  - name: DNS 服务器
+    any_ports: [53]
+    any_services: [domain, dns]
+  - name: 代理 / 隧道
+    any_ports: [1080, 3128]
+    any_services: [http-proxy]
+  - name: 容器宿主机候选
+    any_ports: [2375, 2376, 2377, 10250]
+    any_services: [docker]

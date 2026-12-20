@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# 本地数据（含主机情报 / 凭据 / 证据截图，禁止入库）
+data/*.db
+data/*.db-journal
+data/*.sqlite*
+data/evidence/
+data/*_tmp/
+data/webview-storage/
+data/desktop-profile/
+.ruff_cache/
+
+# 编辑器 / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 导出的报告（按需保留 examples/ 下的样例）
+exports/
