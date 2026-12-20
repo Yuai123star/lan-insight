@@ -144,7 +144,7 @@ lan-insight/
 │   ├── sample_masscan.json   # masscan JSON 示例
 │   ├── sample_httpx.jsonl    # httpx JSONL 示例
 │   └── sample_report.md      # 生成的报告示例
-├── data/                   # 本地 SQLite 与 evidence/ 截图（已 gitignore，不入库）
+├── data/                   # 本地 SQLite 与 evidence/ 截图
 ├── start-desktop.bat       # Windows 双击启动桌面窗口
 ├── requirements.txt
 ├── requirements-desktop.txt # 桌面窗口可选依赖（pywebview）
